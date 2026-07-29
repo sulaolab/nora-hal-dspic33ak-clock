@@ -55,20 +55,13 @@ The direct import source is the hardware-validated Starter integration copy:
 | Source path | `src/hal_clock/` |
 | Reason | This is the integration-tested Clock HAL copy from Starter. |
 
-### Perseus Origin Provenance
+### Upstream Origin Provenance
 
-The original generic HAL lineage is:
+The original generic HAL lineage is the prepared generic Clock HAL source at
+`src/hal_clock/` in the upstream audio project, which is what Starter imported.
 
-| Item | Value |
-|---|---|
-| Repository | `sulaolab/perseus_512_96K` |
-| Branch | `exp/perseus-clock-hal-starter-readiness` |
-| Commit | `89c2b88f44f0830ece99dcc9649b5e16382f3421` |
-| Source path | `src/hal_clock/` |
-| Reason | This is the prepared generic Clock HAL source that Starter imported. |
-
-The six Starter source files at `7215105` are byte-identical to the six Perseus
-source files at `89c2b88`.
+The six Starter source files at `7215105` are byte-identical to the six upstream
+source files.
 
 ### Import Method
 
@@ -100,7 +93,7 @@ No imported HAL source file was manually edited.
 Verification result:
 
 ```text
-Perseus blob == Starter blob == Standalone blob
+Upstream blob == Starter blob == Standalone blob
 6/6 PASS
 ```
 
@@ -183,7 +176,7 @@ src/dspic33ak_clock_reg.c
 Review focus:
 
 ```text
-Perseus-only wording
+upstream-only wording
 Starter-only wording
 development-history comments
 claims that are too broad
@@ -217,9 +210,9 @@ No synchronized three-repository correction is required for this bootstrap.
 | Development branch created | PASS |
 | Six HAL files present | PASS |
 | Six standalone blobs match expected Starter blobs | PASS |
-| Six standalone blobs match Perseus `89c2b88` blobs | PASS |
+| Six standalone blobs match the upstream blobs | PASS |
 | Starter policy source copied | No |
-| Perseus application source copied | No |
+| Upstream application source copied | No |
 | Board / PPS source copied | No |
 | MPLAB X project copied | No |
 | README API names exist in public header | PASS |
@@ -230,7 +223,7 @@ No synchronized three-repository correction is required for this bootstrap.
 | Hardware use | Not used |
 
 Hardware was not used because the standalone source remains byte-identical to the
-exact HAL copy already validated in Starter and previously validated in Perseus.
+exact HAL copy already validated in Starter and previously validated upstream.
 
 ### Branch and Push State
 
@@ -254,13 +247,12 @@ standalone HAL implementation not merged to main
 Standalone `main` remains the minimal repository bootstrap and does not contain
 the HAL implementation.
 
-No Perseus mainline, Starter mainline, or standalone mainline merge was performed.
+No upstream mainline, Starter mainline, or standalone mainline merge was performed.
 
 ### Three-Way Identity Gate
 
 ```text
-Perseus
-  89c2b88f44f0830ece99dcc9649b5e16382f3421
+Upstream
 
 Starter
   7215105c02108d570f88d27837bbe58a87e6cd9d
@@ -272,7 +264,7 @@ Standalone
 For the six HAL files:
 
 ```text
-Perseus blob
+Upstream blob
   ==
 Starter blob
   ==
@@ -289,7 +281,7 @@ Result:
 
 Open the private branch review for `exp/clock-hal-standalone-bootstrap` as the
 standalone side of the coordinated Clock HAL three-way review. Do not merge the
-standalone branch to `main` until the Perseus readiness branch and Starter
+standalone branch to `main` until the upstream readiness branch and Starter
 integration branch are reviewed together.
 
 ## §2 License Verification and Publication Polish
@@ -324,7 +316,7 @@ Three-way HAL source identity:
 | Default branch | `main` |
 | `main` / `origin/main` | `43b9f20381a3676c0dd86efa125d38882e5e23e3` |
 
-No work was performed on `main`, Perseus `main`, Starter `main`, or any validated
+No work was performed on `main`, upstream `main`, Starter `main`, or any validated
 integration branch in another repository.
 
 ### Reason For Follow-Up After §1
@@ -491,7 +483,7 @@ The three-way source identity gate was rerun after README and documentation
 edits:
 
 ```text
-Perseus 89c2b88f44f0830ece99dcc9649b5e16382f3421
+Upstream
   ==
 Starter 7215105c02108d570f88d27837bbe58a87e6cd9d
   ==
@@ -586,7 +578,7 @@ Repository visibility:
 Perform the coordinated three-way final review of:
 
 ```text
-Perseus readiness branch
+Upstream readiness branch
 Starter integration branch
 Standalone bootstrap branch
 ```

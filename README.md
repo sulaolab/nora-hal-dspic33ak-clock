@@ -24,7 +24,7 @@ It is not a turnkey board clock framework.
 Validated implementation:
 
 - Published on the standalone `main` branch.
-- Generic HAL source is byte-identical to the validated Perseus and Starter integrations.
+- Generic HAL source is byte-identical to the validated upstream and Starter integrations.
 - Hardware integration is available in `dspic33ak-hal-starter`.
 
 Validated target:
@@ -217,18 +217,12 @@ dspic33ak-hal-starter
 7215105c02108d570f88d27837bbe58a87e6cd9d
 ```
 
-That Starter copy is byte-identical to the original Perseus HAL source lineage:
-
-```text
-perseus_512_96K
-89c2b88f44f0830ece99dcc9649b5e16382f3421
-```
+That Starter copy is byte-identical to the original upstream HAL source lineage.
 
 The relationship is:
 
 ```text
-Perseus 89c2b88
-    generic HAL origin
+Upstream generic HAL origin
         |
         | byte-identical
         v
@@ -240,9 +234,9 @@ Starter 7215105
 Standalone Clock HAL
 ```
 
-### Perseus Validation
+### Upstream Validation
 
-Validated Perseus policy:
+Validated upstream policy:
 
 ```text
 FRC 8 MHz
@@ -253,7 +247,7 @@ REFI1 12.288 MHz
   -> CLKGEN5 divide-by-1
 ```
 
-The normal Perseus audio and application paths passed their existing build and
+The normal upstream audio and application paths passed their existing build and
 hardware verification.
 
 ### Starter Validation
