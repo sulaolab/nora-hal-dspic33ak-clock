@@ -83,12 +83,12 @@ No imported HAL source file was manually edited.
 
 | Standalone path | Starter source path | Expected / actual blob |
 |---|---|---|
-| `src/dspic33ak_clock.h` | `src/hal_clock/dspic33ak_clock.h` | `7ae5e89a7adf8f2e3a1bc5512f6db7af41d3bce4` |
-| `src/dspic33ak_clock.c` | `src/hal_clock/dspic33ak_clock.c` | `4f0640f5f819c75cc76002b26f88d706c59a7eaf` |
-| `src/dspic33ak_clock_device.h` | `src/hal_clock/dspic33ak_clock_device.h` | `05b7f375c630d3f6799cd90c475138572fabe1b4` |
-| `src/dspic33ak_clock_device.c` | `src/hal_clock/dspic33ak_clock_device.c` | `a230a806eceb51a0bf956d20352b74f27f1c660a` |
-| `src/dspic33ak_clock_reg.h` | `src/hal_clock/dspic33ak_clock_reg.h` | `e9636729324a84c9e842d522a83508a9a282ba88` |
-| `src/dspic33ak_clock_reg.c` | `src/hal_clock/dspic33ak_clock_reg.c` | `ab5a3d42476d2e22cee318ac611ffacf856de2d8` |
+| `src/nora_clock.h` | `src/hal_clock/nora_clock.h` | `7ae5e89a7adf8f2e3a1bc5512f6db7af41d3bce4` |
+| `src/nora_clock_dspic33ak.c` | `src/hal_clock/nora_clock_dspic33ak.c` | `4f0640f5f819c75cc76002b26f88d706c59a7eaf` |
+| `src/nora_clock_device.h` | `src/hal_clock/nora_clock_device.h` | `05b7f375c630d3f6799cd90c475138572fabe1b4` |
+| `src/nora_clock_device_dspic33ak.c` | `src/hal_clock/nora_clock_device_dspic33ak.c` | `a230a806eceb51a0bf956d20352b74f27f1c660a` |
+| `src/nora_clock_dspic33ak_reg.h` | `src/hal_clock/nora_clock_dspic33ak_reg.h` | `e9636729324a84c9e842d522a83508a9a282ba88` |
+| `src/nora_clock_dspic33ak_reg.c` | `src/hal_clock/nora_clock_dspic33ak_reg.c` | `ab5a3d42476d2e22cee318ac611ffacf856de2d8` |
 
 Verification result:
 
@@ -106,12 +106,12 @@ README.md
 LICENSE
 
 src/
-  dspic33ak_clock.h
-  dspic33ak_clock.c
-  dspic33ak_clock_device.h
-  dspic33ak_clock_device.c
-  dspic33ak_clock_reg.h
-  dspic33ak_clock_reg.c
+  nora_clock.h
+  nora_clock_dspic33ak.c
+  nora_clock_device.h
+  nora_clock_device_dspic33ak.c
+  nora_clock_dspic33ak_reg.h
+  nora_clock_dspic33ak_reg.c
 
 docs/
   standalone_bootstrap.md
@@ -165,12 +165,12 @@ Each imported source file was reviewed from the perspective of standalone
 publication:
 
 ```text
-src/dspic33ak_clock.h
-src/dspic33ak_clock.c
-src/dspic33ak_clock_device.h
-src/dspic33ak_clock_device.c
-src/dspic33ak_clock_reg.h
-src/dspic33ak_clock_reg.c
+src/nora_clock.h
+src/nora_clock_dspic33ak.c
+src/nora_clock_device.h
+src/nora_clock_device_dspic33ak.c
+src/nora_clock_dspic33ak_reg.h
+src/nora_clock_dspic33ak_reg.c
 ```
 
 Review focus:
@@ -448,12 +448,12 @@ README.md
 LICENSE
 
 src/
-  dspic33ak_clock.h
-  dspic33ak_clock.c
-  dspic33ak_clock_device.h
-  dspic33ak_clock_device.c
-  dspic33ak_clock_reg.h
-  dspic33ak_clock_reg.c
+  nora_clock.h
+  nora_clock_dspic33ak.c
+  nora_clock_device.h
+  nora_clock_device_dspic33ak.c
+  nora_clock_dspic33ak_reg.h
+  nora_clock_dspic33ak_reg.c
 
 docs/
   standalone_bootstrap.md
@@ -466,12 +466,12 @@ No future files or non-existent files were added.
 The six HAL source files remained frozen:
 
 ```text
-src/dspic33ak_clock.h
-src/dspic33ak_clock.c
-src/dspic33ak_clock_device.h
-src/dspic33ak_clock_device.c
-src/dspic33ak_clock_reg.h
-src/dspic33ak_clock_reg.c
+src/nora_clock.h
+src/nora_clock_dspic33ak.c
+src/nora_clock_device.h
+src/nora_clock_device_dspic33ak.c
+src/nora_clock_dspic33ak_reg.h
+src/nora_clock_dspic33ak_reg.c
 ```
 
 No SPDX headers, copyright banners, repository URLs, comment edits, line-ending
@@ -492,12 +492,12 @@ Standalone current branch
 
 | File | Blob SHA | Result |
 |---|---|---|
-| `dspic33ak_clock.h` | `7ae5e89a7adf8f2e3a1bc5512f6db7af41d3bce4` | PASS |
-| `dspic33ak_clock.c` | `4f0640f5f819c75cc76002b26f88d706c59a7eaf` | PASS |
-| `dspic33ak_clock_device.h` | `05b7f375c630d3f6799cd90c475138572fabe1b4` | PASS |
-| `dspic33ak_clock_device.c` | `a230a806eceb51a0bf956d20352b74f27f1c660a` | PASS |
-| `dspic33ak_clock_reg.h` | `e9636729324a84c9e842d522a83508a9a282ba88` | PASS |
-| `dspic33ak_clock_reg.c` | `ab5a3d42476d2e22cee318ac611ffacf856de2d8` | PASS |
+| `nora_clock.h` | `7ae5e89a7adf8f2e3a1bc5512f6db7af41d3bce4` | PASS |
+| `nora_clock_dspic33ak.c` | `4f0640f5f819c75cc76002b26f88d706c59a7eaf` | PASS |
+| `nora_clock_device.h` | `05b7f375c630d3f6799cd90c475138572fabe1b4` | PASS |
+| `nora_clock_device_dspic33ak.c` | `a230a806eceb51a0bf956d20352b74f27f1c660a` | PASS |
+| `nora_clock_dspic33ak_reg.h` | `e9636729324a84c9e842d522a83508a9a282ba88` | PASS |
+| `nora_clock_dspic33ak_reg.c` | `ab5a3d42476d2e22cee318ac611ffacf856de2d8` | PASS |
 
 Result:
 

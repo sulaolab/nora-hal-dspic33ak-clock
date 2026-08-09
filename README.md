@@ -1,14 +1,44 @@
-# dspic33ak-hal-clock
+# nora-hal-dspic33ak-clock
+
+`nora-hal-dspic33ak-clock` is a small, readable PLL and CLKGEN HAL for Microchip
+dsPIC33AK devices — part of **NORA-HAL** (Native On-chip Resource Assistant), a
+HAL family whose public API is namespaced `nora_*` / `NORA_*`. It accepts logical
+clock requests at the public API, keeps device/register adaptation below the
+generic core, and leaves board or application policy outside the HAL.
 
 > Want to run it on hardware first?
 > Start with [dspic33ak-hal-starter](https://github.com/sulaolab/dspic33ak-hal-starter),
-> which vendors validated snapshots of the dsPIC33AK HAL repositories and
+> which vendors validated snapshots of the NORA-HAL repositories and
 > provides a ready-to-build MPLAB X project for the dsPIC33AK Curiosity board.
 
-`dspic33ak-hal-clock` is a small, readable PLL and CLKGEN HAL for Microchip
-dsPIC33AK devices. It accepts logical clock requests at the public API, keeps
-device/register adaptation below the generic core, and leaves board or
-application policy outside the HAL.
+> **This repository is a published snapshot, not the development tree.** Every
+> file under `src/` is byte-identical to its counterpart in
+> `dspic33ak-hal-starter`, which is in turn byte-identical to the audio-board
+> project that runs these sources on hardware. Fixes flow *into* here from that
+> validated tree — see [docs/nora_migration.md](docs/nora_migration.md).
+
+## Naming
+
+The public API is `nora_*` / `NORA_*`. It replaces the `dspic33ak_*` /
+`DSPIC33AK_*` namespace this repository used before 2026-08, and **there are no
+compatibility aliases** — a consumer moving to this version renames its call
+sites. The rename is mostly textual (`dspic33ak_` → `nora_`,
+`DSPIC33AK_` → `NORA_`), with one structural exception for CLKGEN callers; see
+[Migrating from the previous version](#migrating-from-the-previous-version).
+
+The chip name survives in exactly two places, both deliberate:
+
+* **Implementation file names** carry a backend tag: `nora_clock_dspic33ak.c` is
+  the dsPIC33AK backend of the processor-neutral `nora_clock.h`.
+* **Backend-private identifiers** inside those files — plus, in this module, one
+  header of *deliberately* AK-specific public API: `nora_clock_dspic33ak.h`
+  (CLKGEN, see below). Where a call cannot be portable, the name says so at every
+  call site instead of hiding behind a portable-looking header.
+
+The tag is `_dspic33ak`, the device family this backend actually drives — not
+`_dspic33a`, which is the *core* family name (dsPIC33A) and one level too
+coarse. A dsPIC33CK backend would be tagged `_dspic33ck`: a different silicon
+family (dsPIC33**C**), and never abbreviated to `_dspic33c`.
 
 ## Overview
 
@@ -45,13 +75,18 @@ only.
 The HAL provides:
 
 - Logical clock source enums.
+- System clock source switching (`nora_clock_switch_source()`), and reporting
+  what the tree actually runs at (`nora_clock_get_fosc_hz()` /
+  `nora_clock_get_fcy_hz()`).
 - PLL1 and PLL2 programming.
 - Exact-target integer PLL solving.
 - PLL input validation.
 - Interim VCO validation.
 - PLL output validation.
 - Divider representability checks.
-- CLKGEN programming for CLKGEN1, CLKGEN5, CLKGEN6, CLKGEN8, CLKGEN9, CLKGEN10, and CLKGEN12.
+- CLKGEN programming for CLKGEN1, CLKGEN5, CLKGEN6, CLKGEN8, CLKGEN9, CLKGEN10,
+  CLKGEN12 and CLKGEN13 (the CCP/SCCP time base) — through the AK-specific
+  header, because CLKGEN is a dsPIC33AK block and not a portable clock concept.
 - Hardware switch sequencing.
 - Ready polling.
 - Timeout reporting.
@@ -97,18 +132,22 @@ names and device-specific NOSC encodings are kept below the public interface.
 ## Layering
 
 ```text
-src/dspic33ak_clock.h
-  Public API.
+src/nora_clock.h
+  Portable public API: sources, PLL programming, system-clock switch,
+  Fosc / Fcy reporting.
 
-src/dspic33ak_clock.c
+src/nora_clock_dspic33ak.h
+  dsPIC33AK-only public API: the CLKGEN blocks.
+
+src/nora_clock_dspic33ak.c
   Generic validation, exact PLL solver, and orchestration.
 
-src/dspic33ak_clock_device.h
-src/dspic33ak_clock_device.c
+src/nora_clock_device.h
+src/nora_clock_device_dspic33ak.c
   Internal logical-source to dsPIC33AK NOSC encoding adaptation.
 
-src/dspic33ak_clock_reg.h
-src/dspic33ak_clock_reg.c
+src/nora_clock_dspic33ak_reg.h
+src/nora_clock_dspic33ak_reg.c
   Internal raw PLL / CLKGEN SFR access, switch sequencing, ready polling,
   and timeout handling.
 ```
@@ -116,10 +155,27 @@ src/dspic33ak_clock_reg.c
 Applications normally include only:
 
 ```c
-#include "dspic33ak_clock.h"
+#include "nora_clock.h"
 ```
 
-The device and register headers are internal adaptation interfaces.
+and, if they program a CLKGEN, also:
+
+```c
+#include "nora_clock_dspic33ak.h"   /* dsPIC33AK-only by design */
+```
+
+Why CLKGEN is split out: CLKGEN is not a clock concept, it is a dsPIC33AK
+*block*. The AK clock tree is a fan-out — two PLLs feeding numbered generators,
+each with its own source select and divider, each feeding a different consumer
+(CLKGEN1 is the CPU's, CLKGEN13 the CCP time base). dsPIC33CK has no such block:
+one system PLL switched by `OSCCON.OSWEN`, and peripheral clocks selected by the
+peripherals themselves. So there is no CK implementation of these calls to write,
+now or ever. Board code that programs a CLKGEN is device-specific and now reads
+that way; board code that only asks "what is Fcy" or "switch the system clock"
+uses `nora_clock.h` and ports unchanged.
+
+`nora_clock_device.h` and the register headers are internal adaptation
+interfaces.
 
 ## Files
 
@@ -128,12 +184,13 @@ README.md
 LICENSE
 
 src/
-  dspic33ak_clock.h
-  dspic33ak_clock.c
-  dspic33ak_clock_device.h
-  dspic33ak_clock_device.c
-  dspic33ak_clock_reg.h
-  dspic33ak_clock_reg.c
+  nora_clock.h
+  nora_clock_dspic33ak.h
+  nora_clock_dspic33ak.c
+  nora_clock_device.h
+  nora_clock_device_dspic33ak.c
+  nora_clock_dspic33ak_reg.h
+  nora_clock_dspic33ak_reg.c
 
 docs/
   standalone_bootstrap.md
@@ -142,19 +199,19 @@ docs/
 ## Basic PLL Usage
 
 ```c
-#include "dspic33ak_clock.h"
+#include "nora_clock.h"
 
-const dspic33ak_clock_pll_config_t pll1 = {
-    .source = DSPIC33AK_CLOCK_SOURCE_FRC,
+const nora_clock_pll_config_t pll1 = {
+    .source = NORA_CLOCK_SOURCE_FRC,
     .input_hz = 8000000UL,
     .target_hz = 200000000UL,
 };
 
 uint32_t actual_hz = 0u;
 
-dspic33ak_clock_status_t status =
-    dspic33ak_clock_pll_configure(
-        DSPIC33AK_CLOCK_PLL_1,
+nora_clock_status_t status =
+    nora_clock_pll_configure(
+        NORA_CLOCK_PLL_1,
         &pll1,
         &actual_hz);
 ```
@@ -165,13 +222,15 @@ programming.
 ## Basic CLKGEN Usage
 
 ```c
-const dspic33ak_clock_clkgen_config_t clkgen = {
-    .source = DSPIC33AK_CLOCK_SOURCE_PLL1,
+#include "nora_clock_dspic33ak.h"
+
+const nora_clock_dspic33ak_clkgen_config_t clkgen = {
+    .source = NORA_CLOCK_SOURCE_PLL1,
     .divide_by = 1u,
 };
 
-status = dspic33ak_clock_clkgen_configure(
-    DSPIC33AK_CLOCK_CLKGEN_8,
+status = nora_clock_dspic33ak_clkgen_configure(
+    NORA_CLOCK_DSPIC33AK_CLKGEN_8,
     &clkgen);
 ```
 
@@ -184,55 +243,74 @@ of the generic Clock HAL.
 Current public status values:
 
 ```text
-DSPIC33AK_CLOCK_OK
-DSPIC33AK_CLOCK_ERR_INVALID_ARG
-DSPIC33AK_CLOCK_ERR_NOT_PRESENT
-DSPIC33AK_CLOCK_ERR_NOT_SUPPORTED
-DSPIC33AK_CLOCK_ERR_UNREPRESENTABLE
-DSPIC33AK_CLOCK_ERR_TIMEOUT
+NORA_CLOCK_OK
+NORA_CLOCK_ERR_INVALID_ARG
+NORA_CLOCK_ERR_NOT_PRESENT
+NORA_CLOCK_ERR_NOT_SUPPORTED
+NORA_CLOCK_ERR_UNREPRESENTABLE
+NORA_CLOCK_ERR_TIMEOUT
+
+NORA_CLOCK_ERR_DIV_SWITCH_TIMEOUT
+NORA_CLOCK_ERR_PLL_SWITCH_TIMEOUT
+NORA_CLOCK_ERR_FOUT_SWITCH_TIMEOUT
+NORA_CLOCK_ERR_SOURCE_SWITCH_TIMEOUT
+NORA_CLOCK_ERR_READY_TIMEOUT
+NORA_CLOCK_ERR_POWERDOWN_TIMEOUT
+
+NORA_CLOCK_ERR_CONTROL_ON_READBACK
+NORA_CLOCK_ERR_CONTROL_OE_READBACK
+NORA_CLOCK_ERR_CONTROL_SOURCE_READBACK
+NORA_CLOCK_ERR_DIVIDER_READBACK
 ```
 
-`DSPIC33AK_CLOCK_ERR_INVALID_ARG` covers null pointers, unsupported logical
+The second group names *which* step timed out and the third names which
+register did not read back what was written. A clock bring-up that fails is the
+one failure a board cannot report over its console, because the console is
+downstream of it — so the status value is the whole diagnosis.
+
+`NORA_CLOCK_ERR_INVALID_ARG` covers null pointers, unsupported logical
 sources for a selected block, zero CLKGEN dividers, and unknown enum values.
 
-`DSPIC33AK_CLOCK_ERR_UNREPRESENTABLE` means the requested exact PLL output
+`NORA_CLOCK_ERR_UNREPRESENTABLE` means the requested exact PLL output
 cannot be represented within the current device limits and integer divider
 ranges.
 
-`DSPIC33AK_CLOCK_ERR_TIMEOUT` means a hardware switch or ready bit did not
-complete within the register-layer polling budget.
+`NORA_CLOCK_ERR_TIMEOUT` means a hardware switch or ready bit did not
+complete within the register-layer polling budget, in a path that has no more
+specific code.
 
-`DSPIC33AK_CLOCK_ERR_NOT_PRESENT` and
-`DSPIC33AK_CLOCK_ERR_NOT_SUPPORTED` are currently reserved for future
+`NORA_CLOCK_ERR_NOT_PRESENT` and
+`NORA_CLOCK_ERR_NOT_SUPPORTED` are currently reserved for future
 device-family capability handling and are not returned by the current
 dsPIC33AK512MPS512 implementation paths.
 
 ## Validation Provenance
 
-This standalone repository was bootstrapped from the hardware-validated Starter
-integration copy:
+These sources are a published snapshot of the tree that runs on hardware:
 
 ```text
+audio-board project
+    the tree that runs on silicon
+        |
+        | vendored, byte-for-byte
+        v
 dspic33ak-hal-starter
-7215105c02108d570f88d27837bbe58a87e6cd9d
+    MPLAB X project, hardware-validated integration
+        |
+        | published, byte-for-byte
+        v
+this repository
 ```
 
-That Starter copy is byte-identical to the original upstream HAL source lineage.
+Every file under `src/` is verified byte-identical by git blob hash at each step;
+the hashes are recorded in [docs/nora_migration.md](docs/nora_migration.md).
 
-The relationship is:
-
-```text
-Upstream generic HAL origin
-        |
-        | byte-identical
-        v
-Starter 7215105
-    hardware-validated integration copy
-        |
-        | direct import
-        v
-Standalone Clock HAL
-```
+Historically the arrow ran the other way — this repository was bootstrapped from
+Starter commit `7215105c02108d570f88d27837bbe58a87e6cd9d` and the Starter then
+vendored from here. It was reversed with the NORA migration, because only the
+board project exercises the code on silicon, so it is the only place a fix can be
+validated before it is published. A fix made here and not upstream would be a
+fork.
 
 ### Upstream Validation
 
@@ -294,7 +372,28 @@ demo bring-up ordering
 ```
 
 Use this standalone repository when you want the reusable PLL / CLKGEN HAL
-source without Starter application code.
+source without Starter application code. Note the direction: the Starter is
+upstream of this repository, not downstream of it.
+
+## Migrating from the previous version
+
+Beyond the textual `dspic33ak_` → `nora_` rename:
+
+| before | now |
+|---|---|
+| `#include "nora_clock.h"` for CLKGEN | also `#include "nora_clock_dspic33ak.h"` |
+| `nora_clock_clkgen_configure(...)` | `nora_clock_dspic33ak_clkgen_configure(...)` |
+| `nora_clock_clkgen_t` / `_clkgen_config_t` | `nora_clock_dspic33ak_clkgen_t` / `_clkgen_config_t` |
+| `NORA_CLOCK_CLKGEN_8` | `NORA_CLOCK_DSPIC33AK_CLKGEN_8` |
+
+Nothing about CLKGEN behaviour changed — only where it is declared and what it is
+called, so that a portable-looking header stops carrying an AK-only call. PLL
+programming, the source enums and the status type are unchanged.
+
+New and purely additive: `nora_clock_switch_source()`,
+`nora_clock_get_fosc_hz()`, `nora_clock_get_fcy_hz()`, `NORA_CLOCK_FRC_HZ`,
+`NORA_CLOCK_DSPIC33AK_CLKGEN_13`, and the specific timeout / readback status
+codes listed above.
 
 ## License
 
