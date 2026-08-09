@@ -1,10 +1,12 @@
 # nora-hal-dspic33ak-clock
 
+**NORA-HAL** — *Native On-chip Resource Assistant*
+
 `nora-hal-dspic33ak-clock` is a small, readable PLL and CLKGEN HAL for Microchip
-dsPIC33AK devices — part of **NORA-HAL** (Native On-chip Resource Assistant), a
-HAL family whose public API is namespaced `nora_*` / `NORA_*`. It accepts logical
-clock requests at the public API, keeps device/register adaptation below the
-generic core, and leaves board or application policy outside the HAL.
+dsPIC33AK devices — part of **NORA-HAL**, a HAL family whose public API is
+namespaced `nora_*` / `NORA_*`. It accepts logical clock requests at the public
+API, keeps device/register adaptation below the generic core, and leaves board or
+application policy outside the HAL.
 
 > Want to run it on hardware first?
 > Start with [dspic33ak-hal-starter](https://github.com/sulaolab/dspic33ak-hal-starter),
@@ -16,6 +18,13 @@ generic core, and leaves board or application policy outside the HAL.
 > `dspic33ak-hal-starter`, which is in turn byte-identical to the audio-board
 > project that runs these sources on hardware. Fixes flow *into* here from that
 > validated tree — see [docs/nora_migration.md](docs/nora_migration.md).
+>
+> **One exception, 2026-08-09.** Comments and the folder README under `src/` were
+> corrected *here first*, ahead of the upstream tree: stale file names left behind by
+> the rename, `Nora` where the family name is `NORA`, and `dsPIC33A` where the text
+> means the dsPIC33AK backend. **No executable code changed.** The same corrections are
+> queued for upstream; the files are listed in
+> [docs/nora_migration.md](docs/nora_migration.md).
 
 ## Naming
 
@@ -53,7 +62,8 @@ It is not a turnkey board clock framework.
 
 Validated implementation:
 
-- Published on the standalone `main` branch.
+- Published on the standalone `refactor/nora-hal` branch. `main` still carries the
+  pre-NORA `dspic33ak_*` API; the whole HAL fleet flips `main` in one batch.
 - Generic HAL source is byte-identical to the validated upstream and Starter integrations.
 - Hardware integration is available in `dspic33ak-hal-starter`.
 
@@ -193,7 +203,8 @@ src/
   nora_clock_dspic33ak_reg.c
 
 docs/
-  standalone_bootstrap.md
+  nora_migration.md          NORA-HAL rename: what changed, and the blob hashes
+  standalone_bootstrap.md    historical record of the pre-NORA standalone bootstrap
 ```
 
 ## Basic PLL Usage

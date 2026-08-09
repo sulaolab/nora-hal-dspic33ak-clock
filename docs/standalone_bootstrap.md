@@ -1,5 +1,11 @@
 # Standalone Bootstrap
 
+> **Historical record.** This document describes the *pre-NORA* standalone bootstrap.
+> Repository names (`sulaolab/dspic33ak-hal-*`), visibility, branch state and local
+> folder paths below are intentionally left as they were at the time. For the current
+> names and the NORA-HAL rename itself, see
+> [nora_migration.md](nora_migration.md).
+
 ## §1 Standalone Clock HAL Bootstrap and Three-Way Source Identity
 
 ### Status
