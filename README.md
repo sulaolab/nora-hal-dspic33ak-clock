@@ -97,18 +97,23 @@ names and device-specific NOSC encodings are kept below the public interface.
 ## Layering
 
 ```text
-src/dspic33ak_clock.h
-  Public API.
+src/nora_clock.h
+  Public API, the AK/CK common face. A consumer that only needs frequencies and a
+  system-clock source switch includes this one and ports unchanged.
 
-src/dspic33ak_clock.c
+src/nora_clock_dspic33ak.h
+  The dsPIC33AK-shaped public API: the CLKGEN blocks, which are an AK block and
+  not a clock concept, so there is no CK call to write for them.
+
+src/nora_clock_dspic33ak.c
   Generic validation, exact PLL solver, and orchestration.
 
-src/dspic33ak_clock_device.h
-src/dspic33ak_clock_device.c
+src/nora_clock_device_dspic33ak.h
+src/nora_clock_device_dspic33ak.c
   Internal logical-source to dsPIC33AK NOSC encoding adaptation.
 
-src/dspic33ak_clock_reg.h
-src/dspic33ak_clock_reg.c
+src/nora_clock_dspic33ak_reg.h
+src/nora_clock_dspic33ak_reg.c
   Internal raw PLL / CLKGEN SFR access, switch sequencing, ready polling,
   and timeout handling.
 ```
@@ -116,7 +121,8 @@ src/dspic33ak_clock_reg.c
 Applications normally include only:
 
 ```c
-#include "dspic33ak_clock.h"
+#include "nora_clock.h"            // frequencies, PLL requests, source switch
+#include "nora_clock_dspic33ak.h"  // only if the code programs a CLKGEN
 ```
 
 The device and register headers are internal adaptation interfaces.
@@ -128,12 +134,13 @@ README.md
 LICENSE
 
 src/
-  dspic33ak_clock.h
-  dspic33ak_clock.c
-  dspic33ak_clock_device.h
-  dspic33ak_clock_device.c
-  dspic33ak_clock_reg.h
-  dspic33ak_clock_reg.c
+  nora_clock.h
+  nora_clock_dspic33ak.h
+  nora_clock_dspic33ak.c
+  nora_clock_device_dspic33ak.h
+  nora_clock_device_dspic33ak.c
+  nora_clock_dspic33ak_reg.h
+  nora_clock_dspic33ak_reg.c
 
 docs/
   standalone_bootstrap.md
@@ -142,19 +149,19 @@ docs/
 ## Basic PLL Usage
 
 ```c
-#include "dspic33ak_clock.h"
+#include "nora_clock_dspic33ak.h"
 
-const dspic33ak_clock_pll_config_t pll1 = {
-    .source = DSPIC33AK_CLOCK_SOURCE_FRC,
+const nora_clock_pll_config_t pll1 = {
+    .source = NORA_CLOCK_SOURCE_FRC,
     .input_hz = 8000000UL,
     .target_hz = 200000000UL,
 };
 
 uint32_t actual_hz = 0u;
 
-dspic33ak_clock_status_t status =
-    dspic33ak_clock_pll_configure(
-        DSPIC33AK_CLOCK_PLL_1,
+nora_clock_status_t status =
+    nora_clock_pll_configure(
+        NORA_CLOCK_PLL_1,
         &pll1,
         &actual_hz);
 ```
@@ -165,13 +172,13 @@ programming.
 ## Basic CLKGEN Usage
 
 ```c
-const dspic33ak_clock_clkgen_config_t clkgen = {
-    .source = DSPIC33AK_CLOCK_SOURCE_PLL1,
+const nora_clock_clkgen_config_t clkgen = {
+    .source = NORA_CLOCK_SOURCE_PLL1,
     .divide_by = 1u,
 };
 
-status = dspic33ak_clock_clkgen_configure(
-    DSPIC33AK_CLOCK_CLKGEN_8,
+status = nora_clock_clkgen_configure(
+    NORA_CLOCK_CLKGEN_8,
     &clkgen);
 ```
 
@@ -184,26 +191,26 @@ of the generic Clock HAL.
 Current public status values:
 
 ```text
-DSPIC33AK_CLOCK_OK
-DSPIC33AK_CLOCK_ERR_INVALID_ARG
-DSPIC33AK_CLOCK_ERR_NOT_PRESENT
-DSPIC33AK_CLOCK_ERR_NOT_SUPPORTED
-DSPIC33AK_CLOCK_ERR_UNREPRESENTABLE
-DSPIC33AK_CLOCK_ERR_TIMEOUT
+NORA_CLOCK_OK
+NORA_CLOCK_ERR_INVALID_ARG
+NORA_CLOCK_ERR_NOT_PRESENT
+NORA_CLOCK_ERR_NOT_SUPPORTED
+NORA_CLOCK_ERR_UNREPRESENTABLE
+NORA_CLOCK_ERR_TIMEOUT
 ```
 
-`DSPIC33AK_CLOCK_ERR_INVALID_ARG` covers null pointers, unsupported logical
+`NORA_CLOCK_ERR_INVALID_ARG` covers null pointers, unsupported logical
 sources for a selected block, zero CLKGEN dividers, and unknown enum values.
 
-`DSPIC33AK_CLOCK_ERR_UNREPRESENTABLE` means the requested exact PLL output
+`NORA_CLOCK_ERR_UNREPRESENTABLE` means the requested exact PLL output
 cannot be represented within the current device limits and integer divider
 ranges.
 
-`DSPIC33AK_CLOCK_ERR_TIMEOUT` means a hardware switch or ready bit did not
+`NORA_CLOCK_ERR_TIMEOUT` means a hardware switch or ready bit did not
 complete within the register-layer polling budget.
 
-`DSPIC33AK_CLOCK_ERR_NOT_PRESENT` and
-`DSPIC33AK_CLOCK_ERR_NOT_SUPPORTED` are currently reserved for future
+`NORA_CLOCK_ERR_NOT_PRESENT` and
+`NORA_CLOCK_ERR_NOT_SUPPORTED` are currently reserved for future
 device-family capability handling and are not returned by the current
 dsPIC33AK512MPS512 implementation paths.
 
