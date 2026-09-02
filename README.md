@@ -1,14 +1,17 @@
-# dspic33ak-hal-clock
+# nora-hal-dspic33ak-clock
+
+**NORA-HAL** — *Native On-chip Resource Assistant*
 
 > Want to run it on hardware first?
 > Start with [dspic33ak-hal-starter](https://github.com/sulaolab/dspic33ak-hal-starter),
-> which vendors validated snapshots of the dsPIC33AK HAL repositories and
-> provides a ready-to-build MPLAB X project for the dsPIC33AK Curiosity board.
+> which provides a ready-to-build hardware integration for the dsPIC33AK
+> Curiosity board.
 
-`dspic33ak-hal-clock` is a small, readable PLL and CLKGEN HAL for Microchip
+`nora-hal-dspic33ak-clock` is a small, readable PLL and CLKGEN HAL for Microchip
 dsPIC33AK devices. It accepts logical clock requests at the public API, keeps
 device/register adaptation below the generic core, and leaves board or
-application policy outside the HAL.
+application policy outside the HAL. Its public API is namespaced `nora_*` /
+`NORA_*`.
 
 ## Overview
 
@@ -23,9 +26,8 @@ It is not a turnkey board clock framework.
 
 Validated implementation:
 
-- Published on the standalone `main` branch.
-- Generic HAL source is byte-identical to the validated upstream and Starter integrations.
-- Hardware integration is available in `dspic33ak-hal-starter`.
+- A ready-to-build hardware integration is available in
+  [`dspic33ak-hal-starter`](https://github.com/sulaolab/dspic33ak-hal-starter).
 
 Validated target:
 
@@ -172,13 +174,13 @@ programming.
 ## Basic CLKGEN Usage
 
 ```c
-const nora_clock_clkgen_config_t clkgen = {
-    .source = NORA_CLOCK_SOURCE_PLL1,
+const nora_clock_dspic33ak_clkgen_config_t clkgen = {
+    .source = NORA_CLOCK_SOURCE_PLL_1,
     .divide_by = 1u,
 };
 
-status = nora_clock_clkgen_configure(
-    NORA_CLOCK_CLKGEN_8,
+status = nora_clock_dspic33ak_clkgen_configure(
+    NORA_CLOCK_DSPIC33AK_CLKGEN_8,
     &clkgen);
 ```
 
@@ -214,36 +216,9 @@ complete within the register-layer polling budget.
 device-family capability handling and are not returned by the current
 dsPIC33AK512MPS512 implementation paths.
 
-## Validation Provenance
+## Hardware validation
 
-This standalone repository was bootstrapped from the hardware-validated Starter
-integration copy:
-
-```text
-dspic33ak-hal-starter
-7215105c02108d570f88d27837bbe58a87e6cd9d
-```
-
-That Starter copy is byte-identical to the original upstream HAL source lineage.
-
-The relationship is:
-
-```text
-Upstream generic HAL origin
-        |
-        | byte-identical
-        v
-Starter 7215105
-    hardware-validated integration copy
-        |
-        | direct import
-        v
-Standalone Clock HAL
-```
-
-### Upstream Validation
-
-Validated upstream policy:
+Validated clock configurations include:
 
 ```text
 FRC 8 MHz
@@ -253,13 +228,6 @@ REFI1 12.288 MHz
   -> PLL2 798.72 MHz
   -> CLKGEN5 divide-by-1
 ```
-
-The normal upstream audio and application paths passed their existing build and
-hardware verification.
-
-### Starter Validation
-
-Validated Starter policy:
 
 ```text
 FRC 8 MHz
@@ -273,7 +241,7 @@ PLL1
   -> CAN FD FCAN 20 MHz
 ```
 
-The Starter hardware smoke covered boot, UART, timers, SPI flash, I2C scan, CAN,
+The hardware smoke covered boot, UART, timers, SPI flash, I2C scan, CAN,
 PWM/ADC startup, and TDM runtime. The external I2C2/I2C3 loopback data-path
 check was waived because the loopback board was unavailable; it is not recorded
 as PASS.
