@@ -143,9 +143,6 @@ src/
   nora_clock_device_dspic33ak.c
   nora_clock_dspic33ak_reg.h
   nora_clock_dspic33ak_reg.c
-
-docs/
-  standalone_bootstrap.md
 ```
 
 ## Basic PLL Usage
